@@ -1,21 +1,46 @@
 import org.example.API;
+import org.example.Database;
+import org.example.Pokemon;
+
+import java.sql.SQLException;
 
 import static java.lang.IO.println;
 import static java.lang.IO.readln;
 
 void main(String[] args) {
+    Database db = null;
+    Pokemon pokemon = null;
+    try {
+        db = Database.getInstance();
+    } catch (SQLException e) {
+        System.err.println("Errore nella connessione al database: " + e.getMessage());
+    }
     API api = new API();
     do {
         if(readln("Vuoi cercare un pokemon tramite id o tramite nome? (id/nome)").equalsIgnoreCase("id")) {
             try {
-                api.getPokemonById(readln("Inserisci l'id del pokemon: "));
+                int id = Integer.parseInt(readln("Inserisci l'id del pokemon: "));
+                pokemon = db.selectPokemon(id);
+                if(pokemon != null) {
+                    println("Pokemon trovato!" + "\n" + pokemon);
+                } else {
+                    println("Pokemon non trovato, sto cercando tramite API...");
+                    println(api.getPokemonById(id));
+                }
             } catch (Exception e) {
                 System.err.println(e.getMessage());
             }
 
         } else if (readln("Vuoi cercare un pokemon tramite id o tramite nome? (id/nome)").equalsIgnoreCase("nome")) {
             try {
-                api.getPokemonByName(readln("Inserisci il nome del pokemon: "));
+                String name = readln("Inserisci il nome del pokemon: ");
+                pokemon = db.selectPokemon(name);
+                if(pokemon != null) {
+                    println("Pokemon trovato!" + "\n" + pokemon);
+                } else {
+                    println("Pokemon non trovato, sto cercando tramite API...");
+                    println(api.getPokemonByName(name));
+                }
             } catch (Exception e) {
                 System.err.println(e.getMessage());
             }

@@ -27,7 +27,7 @@ public class API {
         return httpResponse.body();
     }
 
-    public String getPokemonById(String id) throws URISyntaxException, IOException, InterruptedException {
+    public String getPokemonById(int id) throws URISyntaxException, IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .GET()
                 .uri(new URI(BASE_URL + "pokemon/" + id))
