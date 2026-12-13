@@ -7,15 +7,15 @@ import java.sql.SQLException;
 import static java.lang.IO.println;
 import static java.lang.IO.readln;
 
-void main(String[] args) {
+void main() {
     Pokemon pokemon;
-    String risposta = null;
+    String risposta;
     API api = new API();
-    try (Database db = Database.getInstance()){
+    try (Database db = Database.getInstance()) {
         do {
             risposta = readln("Vuoi cercare un pokemon tramite id o tramite nome? (id/nome) ").trim();
-            if(risposta.equalsIgnoreCase("id")) {
-                int id = 0;
+            if (risposta.equalsIgnoreCase("id")) {
+                int id;
                 try {
                     id = Integer.parseInt(readln("Inserisci l'id del pokemon: ").trim());
                 } catch (NumberFormatException e) {
@@ -28,7 +28,7 @@ void main(String[] args) {
                     System.err.println("Errore nella ricerca del pokemon: " + e.getMessage());
                     continue;
                 }
-                if(pokemon != null) {
+                if (pokemon != null) {
                     println("Pokemon trovato nel database!" + "\n" + pokemon);
                 } else {
                     println("Pokemon non trovato nel database, sto cercando tramite API...");
@@ -49,7 +49,7 @@ void main(String[] args) {
 
             } else if (risposta.equalsIgnoreCase("nome")) {
                 String name = readln("Inserisci il nome del pokemon: ").trim().toLowerCase();
-                while(name.isBlank()) {
+                while (name.isBlank()) {
                     name = readln("Nome non valido. Inserisci il nome del pokemon: ").trim().toLowerCase();
                 }
                 try {
@@ -58,7 +58,7 @@ void main(String[] args) {
                     System.err.println("Errore nella ricerca del pokemon: " + e.getMessage());
                     continue;
                 }
-                if(pokemon != null) {
+                if (pokemon != null) {
                     println("Pokemon trovato nel database!" + "\n" + pokemon);
                 } else {
                     println("Pokemon non trovato nel database, sto cercando tramite API...");
