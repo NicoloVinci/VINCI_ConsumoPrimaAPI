@@ -21,7 +21,7 @@ public class API {
         this.mapper = new ObjectMapper();
     }
 
-    public String getPokemonByName(String name) throws URISyntaxException, IOException, InterruptedException {
+    public Pokemon getPokemonByName(String name) throws URISyntaxException, IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .GET()
                 .uri(new URI(BASE_URL + "pokemon/" + name))
@@ -31,13 +31,10 @@ public class API {
             throw new RuntimeException("Error: " + httpResponse.statusCode() + "\n");
         }
         JsonNode rootNode = mapper.readTree(httpResponse.body());
-        if(rootNode.path("types").size() == 1) {
-            return "Il pokemon " + rootNode.path("name").asText() + " (id " + rootNode.path("id").asText() + ") è di tipo " + rootNode.path("types").get(0).path("type").path("name").asText();
-        }
-        return "Il pokemon " + rootNode.path("name").asText() + " (id " + rootNode.path("id").asText() + ") è di tipo " + rootNode.path("types").get(0).path("type").path("name").asText() + " e di tipo " + rootNode.path("types").get(1).path("type").path("name").asText();
+        return new Pokemon(rootNode.path("id").asInt(), rootNode.path("name").asText(), rootNode.path("types").get(0).path("type").path("name").asText(), rootNode.path("types").get(1).path("type").path("name").asText());
     }
 
-    public String getPokemonById(int id) throws URISyntaxException, IOException, InterruptedException {
+    public Pokemon getPokemonById(int id) throws URISyntaxException, IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .GET()
                 .uri(new URI(BASE_URL + "pokemon/" + id))
@@ -47,9 +44,6 @@ public class API {
             throw new RuntimeException("Error: " + httpResponse.statusCode() + "\n");
         }
         JsonNode rootNode = mapper.readTree(httpResponse.body());
-        if(rootNode.path("types").size() == 1) {
-            return "Il pokemon " + rootNode.path("name").asText() + " (id " + rootNode.path("id").asText() + ") è di tipo " + rootNode.path("types").get(0).path("type").path("name").asText();
-        }
-        return "Il pokemon " + rootNode.path("name").asText() + " (id " + rootNode.path("id").asText() + ") è di tipo " + rootNode.path("types").get(0).path("type").path("name").asText() + " e di tipo " + rootNode.path("types").get(1).path("type").path("name").asText();
+        return new Pokemon(rootNode.path("id").asInt(), rootNode.path("name").asText(), rootNode.path("types").get(0).path("type").path("name").asText(), rootNode.path("types").get(1).path("type").path("name").asText());
     }
 }

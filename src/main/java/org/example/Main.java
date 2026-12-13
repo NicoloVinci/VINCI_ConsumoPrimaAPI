@@ -27,7 +27,9 @@ void main(String[] args) {
                     println("Pokemon trovato!" + "\n" + pokemon);
                 } else {
                     println("Pokemon non trovato, sto cercando tramite API...");
-                    println(api.getPokemonById(id));
+                    pokemon = api.getPokemonById(id);
+                    db.insertPokemon(pokemon.getId(), pokemon.getName(), pokemon.getType1(), pokemon.getType2());
+                    println("Pokemon trovato tramite API!" + "\n" + pokemon);
                 }
             } catch (Exception e) {
                 System.err.println("Pokemon non trovato: " + e.getMessage());
@@ -41,7 +43,9 @@ void main(String[] args) {
                     println("Pokemon trovato!" + "\n" + pokemon);
                 } else {
                     println("Pokemon non trovato, sto cercando tramite API...");
-                    println(api.getPokemonByName(name));
+                    pokemon = api.getPokemonByName(name);
+                    db.insertPokemon(pokemon.getId(), pokemon.getName(), pokemon.getType1(), pokemon.getType2());
+                    println("Pokemon trovato tramite API!" + "\n" + pokemon);
                 }
             } catch (Exception e) {
                 System.err.println("Pokemon non trovato: " + e.getMessage());

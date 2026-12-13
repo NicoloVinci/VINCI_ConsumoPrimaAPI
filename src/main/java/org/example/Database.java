@@ -7,7 +7,7 @@ public class Database {
     private final Connection connection;
 
     private Database() throws SQLException {
-        String url = "jdbc:sqlite:database/rossigo.db";
+        String url = "jdbc:sqlite:database/database.db";
         try {
             java.nio.file.Files.createDirectories(java.nio.file.Paths.get("database"));
             connection = DriverManager.getConnection(url);
