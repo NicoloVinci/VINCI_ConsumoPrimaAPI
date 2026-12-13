@@ -10,6 +10,7 @@ import static java.lang.IO.readln;
 void main(String[] args) {
     Database db = null;
     Pokemon pokemon = null;
+    String risposta = null;
     try {
         db = Database.getInstance();
     } catch (SQLException e) {
@@ -17,7 +18,8 @@ void main(String[] args) {
     }
     API api = new API();
     do {
-        if(readln("Vuoi cercare un pokemon tramite id o tramite nome? (id/nome)").equalsIgnoreCase("id")) {
+        risposta = readln("Vuoi cercare un pokemon tramite id o tramite nome? (id/nome) ");
+        if(risposta.equalsIgnoreCase("id")) {
             try {
                 int id = Integer.parseInt(readln("Inserisci l'id del pokemon: "));
                 pokemon = db.selectPokemon(id);
@@ -28,10 +30,10 @@ void main(String[] args) {
                     println(api.getPokemonById(id));
                 }
             } catch (Exception e) {
-                System.err.println(e.getMessage());
+                System.err.println("Pokemon non trovato: " + e.getMessage());
             }
 
-        } else if (readln("Vuoi cercare un pokemon tramite id o tramite nome? (id/nome)").equalsIgnoreCase("nome")) {
+        } else if (risposta.equalsIgnoreCase("nome")) {
             try {
                 String name = readln("Inserisci il nome del pokemon: ");
                 pokemon = db.selectPokemon(name);
@@ -42,10 +44,10 @@ void main(String[] args) {
                     println(api.getPokemonByName(name));
                 }
             } catch (Exception e) {
-                System.err.println(e.getMessage());
+                System.err.println("Pokemon non trovato: " + e.getMessage());
             }
         } else {
             System.err.println("Input non valido.");
         }
-    } while (readln("Eseguire una nuova ricerca? (si/no)").equalsIgnoreCase("si"));
+    } while (readln("Eseguire una nuova ricerca? (si/no) ").equalsIgnoreCase("si"));
 }
