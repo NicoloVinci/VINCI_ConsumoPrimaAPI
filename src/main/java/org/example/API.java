@@ -9,6 +9,7 @@ import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
 public class API {
 
@@ -17,33 +18,24 @@ public class API {
     private HttpClient client;
 
     public API() {
-        this.client = HttpClient.newHttpClient();
+        this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
         this.mapper = new ObjectMapper();
     }
 
-    public Pokemon getPokemonByName(String name) throws URISyntaxException, IOException, InterruptedException {
+    public Pokemon getPokemon(String identifier) throws URISyntaxException, IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .GET()
-                .uri(new URI(BASE_URL + "pokemon/" + name))
+                .uri(new URI(BASE_URL + "pokemon/" + identifier))
+                .timeout(Duration.ofSeconds(10))
                 .build(); //ritorna un oggetto istanziato con le cose che ho richiesto
         HttpResponse<String> httpResponse = client.send(request, HttpResponse.BodyHandlers.ofString());
         if(httpResponse.statusCode() != 200) {
-            throw new RuntimeException("Error: " + httpResponse.statusCode() + "\n");
+            throw new RuntimeException("Error: " + httpResponse.statusCode());
         }
         JsonNode rootNode = mapper.readTree(httpResponse.body());
-        return new Pokemon(rootNode.path("id").asInt(), rootNode.path("name").asText(), rootNode.path("types").get(0).path("type").path("name").asText(), rootNode.path("types").get(1).path("type").path("name").asText());
-    }
-
-    public Pokemon getPokemonById(int id) throws URISyntaxException, IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder()
-                .GET()
-                .uri(new URI(BASE_URL + "pokemon/" + id))
-                .build(); //ritorna un oggetto istanziato con le cose che ho richiesto
-        HttpResponse<String> httpResponse = client.send(request, HttpResponse.BodyHandlers.ofString());
-        if(httpResponse.statusCode() != 200) {
-            throw new RuntimeException("Error: " + httpResponse.statusCode() + "\n");
+        if(rootNode.path("types").size() < 2) {
+            return new Pokemon(rootNode.path("id").asInt(), rootNode.path("name").asText(), rootNode.path("types").get(0).path("type").path("name").asText(), null);
         }
-        JsonNode rootNode = mapper.readTree(httpResponse.body());
         return new Pokemon(rootNode.path("id").asInt(), rootNode.path("name").asText(), rootNode.path("types").get(0).path("type").path("name").asText(), rootNode.path("types").get(1).path("type").path("name").asText());
     }
 }

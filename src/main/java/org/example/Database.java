@@ -2,7 +2,7 @@ package org.example;
 
 import java.sql.*;
 
-public class Database {
+public class Database implements AutoCloseable {
     private static Database instance;
     private final Connection connection;
 
@@ -43,62 +43,59 @@ public class Database {
 
     public Pokemon selectPokemon(String name) throws SQLException {
         //Controlliamo che il database sia ancora collegato
-        try {
-            if (connection == null || !connection.isValid(5)) {
-                throw new SQLException("Connection is null or invalid");
-            }
-        } catch (SQLException e) {
-            throw new SQLException("Connection is null or i nvalid");
-        }
+        checkConnection();
 
         String query = "SELECT * FROM pokemon WHERE name = ?";
         try (PreparedStatement statement = connection.prepareStatement(query)){
             statement.setString(1, name);
-            ResultSet rs = statement.executeQuery();
-            if (rs.next()) {
-                return new Pokemon(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getString("type1"),
-                        rs.getString("type2")
-                );
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
             }
         } catch (SQLException e) {
-            throw new SQLException("Error in query: " + query);
+            throw new SQLException("Error in query: " + query, e);
         }
         return null;
     }
 
     public Pokemon selectPokemon(int id) throws SQLException {
         //Controlliamo che il database sia ancora collegato
-        try {
-            if (connection == null || !connection.isValid(5)) {
-                throw new SQLException("Connection is null or invalid");
-            }
-        } catch (SQLException e) {
-            throw new SQLException("Connection is null or i nvalid");
-        }
+        checkConnection();
 
         String query = "SELECT * FROM pokemon WHERE id = ?";
         try (PreparedStatement statement = connection.prepareStatement(query)){
             statement.setInt(1, id);
-            ResultSet rs = statement.executeQuery();
-            if (rs.next()) {
-                return new Pokemon(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getString("type1"),
-                        rs.getString("type2")
-                );
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
             }
         } catch (SQLException e) {
-            throw new SQLException("Error in query: " + query);
+            throw new SQLException("Error in query: " + query, e);
         }
         return null;
     }
 
-    public boolean insertPokemon(int id, String name, String type1, String type2) throws SQLException {
+    public boolean insertPokemon(Pokemon pokemon) throws SQLException {
         //Controlliamo che il database sia ancora collegato
+        checkConnection();
+
+        String query = "INSERT OR IGNORE INTO pokemon(id, name, type1, type2) VALUES ( ?, ?, ?, ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, pokemon.getId());
+            statement.setString(2, pokemon.getName());
+            statement.setString(3, pokemon.getType1());
+            statement.setString(4, pokemon.getType2());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new SQLException("Error in query: " + query + "\n" + e.getMessage());
+        }
+        return true;
+    }
+
+    private boolean checkConnection() throws SQLException {
         try {
             if (connection == null || !connection.isValid(5)) {
                 throw new SQLException("Connection is null or invalid");
@@ -106,18 +103,23 @@ public class Database {
         } catch (SQLException e) {
             throw new SQLException("Connection is null or invalid");
         }
-
-        String query = "INSERT INTO pokemon(id, name, type1, type2) VALUES ( ?, ?, ?, ?)";
-
-        try (PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setInt(1, id);
-            statement.setString(2, name);
-            statement.setString(3, type1);
-            statement.setString(4, type2);
-            statement.executeUpdate();
-        } catch (SQLException e) {
-            throw new SQLException("Error in query: " + query);
-        }
         return true;
+    }
+
+    private Pokemon mapRow(ResultSet rs) throws SQLException {
+        return new Pokemon(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getString("type1"),
+                rs.getString("type2")
+        );
+    }
+
+    @Override
+    public void close() throws SQLException {
+        if (connection != null && !connection.isClosed()) {
+            connection.close();
+        }
+        instance = null;
     }
 }
